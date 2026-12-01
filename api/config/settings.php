@@ -1,7 +1,5 @@
 <?php
 
-use Illuminate\Validation\Rule;
-
 $languages = [
     'en' => 'English',
     'es' => 'Español',
@@ -86,11 +84,11 @@ return [
                 'favicon' => ['nullable', 'string', 'max:255'],
                 'titleText' => ['nullable', 'string', 'max:100'],
                 'footerText' => ['nullable', 'string', 'max:255'],
-                'sidebarVariant' => ['nullable', 'string', Rule::in(['one-page', 'spaced'])],
+                'sidebarVariant' => ['nullable', 'string', 'in:one-page,spaced'],
                 'sidebarStyle' => ['nullable', 'string', 'max:20'],
-                'layoutDirection' => ['nullable', 'string', Rule::in(['ltr', 'rtl'])],
-                'themeMode' => ['nullable', 'string', Rule::in($themes)],
-                'themeColor' => ['nullable', 'string', Rule::in($themeColors)],
+                'layoutDirection' => ['nullable', 'string', 'in:ltr,rtl'],
+                'themeMode' => ['nullable', 'string', 'in:'.implode(',', $themes)],
+                'themeColor' => ['nullable', 'string', 'in:'.implode(',', $themeColors)],
                 'customColor' => ['nullable', 'string', 'max:20'],
             ],
             'defaults' => [
@@ -111,8 +109,8 @@ return [
         'dashboard' => [
             'label' => 'Dashboard Settings',
             'keys' => [
-                'layout' => ['nullable', 'string', 'max:20', Rule::in(array_keys($dashboardLayouts))],
-                'density' => ['nullable', 'string', Rule::in(['comfortable', 'compact'])],
+                'layout' => ['nullable', 'string', 'max:20', 'in:'.implode(',', array_keys($dashboardLayouts))],
+                'density' => ['nullable', 'string', 'in:comfortable,compact'],
             ],
             'defaults' => [
                 'layout' => 'minimal',
@@ -123,13 +121,13 @@ return [
         'system' => [
             'label' => 'System Settings',
             'keys' => [
-                'defaultLanguage' => ['nullable', 'string', 'max:10', Rule::in(array_keys($languages))],
+                'defaultLanguage' => ['nullable', 'string', 'max:10', 'in:'.implode(',', array_keys($languages))],
                 'dateFormat' => ['nullable', 'string', 'max:20'],
                 'timeFormat' => ['nullable', 'string', 'max:20'],
                 'calendarStartDay' => ['nullable', 'integer', 'between:1,7'],
-                'enableRegistration' => ['nullable', 'string', Rule::in(['on', 'off', '1', '0'])],
-                'enableEmailVerification' => ['nullable', 'string', Rule::in(['on', 'off', '1', '0'])],
-                'landingPageEnabled' => ['nullable', 'string', Rule::in(['on', 'off', '1', '0'])],
+                'enableRegistration' => ['nullable', 'string', 'in:on,off,1,0'],
+                'enableEmailVerification' => ['nullable', 'string', 'in:on,off,1,0'],
+                'landingPageEnabled' => ['nullable', 'string', 'in:on,off,1,0'],
                 'termsConditionsUrl' => ['nullable', 'url'],
             ],
             'defaults' => [
@@ -154,7 +152,7 @@ return [
                 'thousandsSeparator' => ['nullable', 'string', 'max:5'],
                 'floatNumber' => ['nullable', 'integer', 'between:0,8'],
                 'currencySymbolSpace' => ['nullable', 'string', 'max:5'],
-                'currencySymbolPosition' => ['nullable', 'string', Rule::in(['left', 'right'])],
+                'currencySymbolPosition' => ['nullable', 'string', 'in:left,right'],
             ],
             'defaults' => [
                 'defaultCurrency' => 'USD',
@@ -187,9 +185,9 @@ return [
         'cookie' => [
             'label' => 'Cookie Settings',
             'keys' => [
-                'enableCookiePopup' => ['nullable', 'string', Rule::in(['on', 'off', '1', '0'])],
-                'enableLogging' => ['nullable', 'string', Rule::in(['on', 'off', '1', '0'])],
-                'strictlyNecessaryCookies' => ['nullable', 'string', Rule::in(['on', 'off', '1', '0'])],
+                'enableCookiePopup' => ['nullable', 'string', 'in:on,off,1,0'],
+                'enableLogging' => ['nullable', 'string', 'in:on,off,1,0'],
+                'strictlyNecessaryCookies' => ['nullable', 'string', 'in:on,off,1,0'],
                 'cookieTitle' => ['nullable', 'string', 'max:100'],
                 'strictlyCookieTitle' => ['nullable', 'string', 'max:100'],
                 'cookieDescription' => ['nullable', 'string'],
@@ -209,7 +207,7 @@ return [
         'storage' => [
             'label' => 'Storage Settings',
             'keys' => [
-                'storageType' => ['nullable', 'string', Rule::in(['local', 's3', 'ftp', 'sftp'])],
+                'storageType' => ['nullable', 'string', 'in:local,s3,ftp,sftp'],
                 'allowedFileTypes' => ['nullable', 'string', 'max:255'],
                 'maxUploadSize' => ['nullable', 'integer', 'between:1,262144'],
             ],
@@ -223,10 +221,10 @@ return [
         'email' => [
             'label' => 'Email Settings',
             'keys' => [
-                'mailDriver' => ['nullable', 'string', Rule::in(['smtp', 'gmail', 'log', 'mailgun', 'ses', 'sendmail', 'array'])],
+                'mailDriver' => ['nullable', 'string', 'in:smtp,gmail,log,mailgun,ses,sendmail,array'],
                 'mailHost' => ['nullable', 'string', 'max:255'],
                 'mailPort' => ['nullable', 'integer', 'between:1,65535'],
-                'mailEncryption' => ['nullable', 'string', Rule::in(['tls', 'ssl', ''])],
+                'mailEncryption' => ['nullable', 'string', 'in:tls,ssl,'],
                 'mailUsername' => ['nullable', 'string', 'max:255'],
                 'mailPassword' => ['nullable', 'string'],
                 'mailFromAddress' => ['nullable', 'email'],
