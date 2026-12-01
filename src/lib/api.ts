@@ -76,7 +76,6 @@ import type {
   StockAdjustment,
   StockTransfer,
   Role,
-  User,
   Ticket,
   Asset,
   Budget,
