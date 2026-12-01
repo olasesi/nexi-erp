@@ -31,7 +31,7 @@ return new class extends Migration
             $table->decimal('quantity_received', 15, 2);
             $table->timestamps();
 
-            $table->unique(['purchase_receipt_id', 'purchase_order_item_id']);
+            $table->unique(['purchase_receipt_id', 'purchase_order_item_id'], 'purchase_receipt_items_unique');
         });
     }
 

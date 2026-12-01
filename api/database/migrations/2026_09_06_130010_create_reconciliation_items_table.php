@@ -15,7 +15,7 @@ return new class extends Migration
             $table->enum('status', ['matched', 'unmatched'])->default('matched');
             $table->timestamps();
 
-            $table->unique(['reconciliation_id', 'bank_transaction_id']);
+            $table->unique(['reconciliation_id', 'bank_transaction_id'], 'reconciliation_items_unique');
         });
     }
 

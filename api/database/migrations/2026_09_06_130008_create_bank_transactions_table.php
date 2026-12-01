@@ -22,7 +22,7 @@ return new class extends Migration
             $table->foreignId('matched_payment_id')->nullable()->constrained('payments')->nullOnDelete();
             $table->timestamps();
 
-            $table->index(['company_id', 'bank_account_id', 'reconciliation_status']);
+            $table->index(['company_id', 'bank_account_id', 'reconciliation_status'], 'bank_transactions_lookup_index');
         });
     }
 
