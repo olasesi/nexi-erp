@@ -21,9 +21,11 @@ WORKDIR /var/www/html
 # caching keeps rebuilds fast. Production dependencies only; PHPUnit and the
 # like stay out of the image.
 COPY composer.json composer.lock ./
-RUN composer install --no-interaction --prefer-dist --optimize-autoloader --no-dev
+RUN composer install --no-interaction --prefer-dist --optimize-autoloader --no-dev --no-scripts
 
 COPY . /var/www/html
+
+RUN php artisan package:discover --ansi
 
 RUN chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache
 
