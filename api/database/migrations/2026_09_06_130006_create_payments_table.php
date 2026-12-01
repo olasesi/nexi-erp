@@ -21,7 +21,7 @@ return new class extends Migration
             $table->enum('status', ['pending', 'completed', 'failed', 'refunded'])->default('pending');
             $table->string('reference')->nullable();
             $table->text('notes')->nullable();
-            $table->foreignId('bank_account_id')->nullable()->constrained()->nullOnDelete();
+            $table->foreignId('bank_account_id')->nullable();
             $table->timestamps();
             $table->softDeletes();
 
