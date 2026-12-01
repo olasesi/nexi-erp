@@ -52,6 +52,9 @@ services:
       chmod -R 0777 storage bootstrap/cache &&
       php artisan migrate --force &&
       (php artisan passport:keys --force 2>/dev/null || true) &&
+      chown www-data:www-data storage/oauth-private.key storage/oauth-public.key &&
+      chmod 600 storage/oauth-private.key &&
+      chmod 644 storage/oauth-public.key &&
       (php artisan storage:link || true)
       "
     depends_on:
