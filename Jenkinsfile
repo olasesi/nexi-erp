@@ -21,12 +21,6 @@ pipeline {
         }
 
         stage('Frontend CI') {
-            agent {
-                docker {
-                    image 'node:20-alpine'
-                    reuseNode true
-                }
-            }
             when {
                 anyOf {
                     branch 'develop'
