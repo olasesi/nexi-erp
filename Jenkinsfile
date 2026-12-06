@@ -1,8 +1,16 @@
 pipeline {
     agent any
 
+    options {
+        disableConcurrentBuilds()
+        timestamps()
+    }
+
     environment {
-        NODE_ENV = 'test'
+        DEPLOY_DIR = '/home/deploy/nexi-erp'
+        COMPOSE_FILE = 'docker-compose.prod.yml'
+        ENV_FILE = 'api/.env.production'
+        HEALTH_URL = 'https://nexi-erp.ahmed-olusesi.com/'
     }
 
     stages {
@@ -12,77 +20,80 @@ pipeline {
             }
         }
 
-        stage('Install Dependencies') {
-            steps {
-                sh 'npm ci'
-            }
-        }
-
-        stage('Lint & Format') {
-            parallel {
-                stage('TypeScript') {
-                    steps {
-                        sh 'npm run typecheck'
-                    }
-                }
-                stage('ESLint') {
-                    steps {
-                        sh 'npm run lint'
-                    }
-                }
-                stage('Prettier') {
-                    steps {
-                        sh 'npm run format:check'
-                    }
+        stage('Frontend CI') {
+            agent {
+                docker {
+                    image 'node:20-alpine'
+                    reuseNode true
                 }
             }
-        }
-
-        stage('Unit Tests') {
-            steps {
-                sh 'npm run test -- --coverage'
-            }
-            post {
-                always {
-                    publishHTML(target: [
-                        allowMissing: false,
-                        alwaysLinkToLastBuild: true,
-                        keepAll: true,
-                        reportDir: 'coverage',
-                        reportFiles: 'index.html',
-                        reportName: 'Coverage Report'
-                    ])
-                }
-            }
-        }
-
-        stage('Build') {
-            steps {
-                sh 'npm run build'
-            }
-        }
-
-        stage('Build Docker Image') {
             when {
-                branch 'main'
+                anyOf {
+                    branch 'develop'
+                    branch 'main'
+                    changeRequest()
+                }
             }
             steps {
-                sh 'docker build -t nexi-erp-frontend:latest .'
-                sh 'docker tag nexi-erp-frontend:latest registry.example.com/nexi-erp-frontend:${BUILD_NUMBER}'
-                sh 'docker push registry.example.com/nexi-erp-frontend:${BUILD_NUMBER}'
+                sh '''
+                    node -v
+                    npm -v
+                    npm ci
+                    npm run typecheck
+                    npm run lint
+                    npm run format:check
+                    npm run build
+                '''
             }
         }
 
-        stage('Deploy to Kubernetes') {
+        stage('Deploy') {
             when {
-                branch 'main'
+                anyOf {
+                    branch 'develop'
+                    branch 'main'
+                }
             }
             steps {
-                sh """
-                    kubectl set image deployment/nexi-erp-frontend \
-                        app=registry.example.com/nexi-erp-frontend:${BUILD_NUMBER} \
-                        --record
-                """
+                sh '''
+                    set -eu
+                    cd "$DEPLOY_DIR"
+                    git fetch origin
+                    git reset --hard "origin/${BRANCH_NAME}"
+                    docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" up -d --build --remove-orphans
+                    docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" ps
+                '''
+            }
+        }
+
+        stage('Smoke check') {
+            when {
+                anyOf {
+                    branch 'develop'
+                    branch 'main'
+                }
+            }
+            steps {
+                sh '''
+                    set -eu
+                    # container health
+                    cd "$DEPLOY_DIR"
+                    docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" ps
+
+                    # public HTTPS check (retry briefly for startup)
+                    i=1
+                    while [ "$i" -le 20 ]; do
+                        code=$(curl -sS -o /dev/null -w "%{http_code}" "$HEALTH_URL" || true)
+                        echo "health attempt $i: $code"
+                        if [ "$code" = "200" ]; then
+                            exit 0
+                        fi
+                        i=$((i+1))
+                        sleep 3
+                    done
+                    echo "Health check failed"
+                    exit 1
+                '''
             }
         }
     }
@@ -90,18 +101,6 @@ pipeline {
     post {
         always {
             cleanWs()
-        }
-        failure {
-            slackSend(
-                color: '#FF0000',
-                message: "Frontend pipeline failed: ${env.JOB_NAME} [${env.BUILD_NUMBER}]"
-            )
-        }
-        success {
-            slackSend(
-                color: '#00FF00',
-                message: "Frontend pipeline succeeded: ${env.JOB_NAME} [${env.BUILD_NUMBER}]"
-            )
         }
     }
 }

@@ -420,40 +420,36 @@ class DashboardController extends Controller
             ->limit($limit)
             ->get();
 
-        return response()->json(array_merge(
-            [
-                'company_id' => $companyId,
-                'limit' => $limit,
+        return response()->json([
+            'company_id' => $companyId,
+            'limit' => $limit,
+            'summary' => $summary,
+            'lead_funnel' => $this->crm->statusCounts($companyId),
+            'leads_by_source' => $this->crm->sourceCounts($companyId),
+            'pipeline_by_stage' => $this->crm->pipelineByStage($companyId),
+            'data' => [
+                'follow_ups' => $followUps->map(fn (Lead $lead) => [
+                    'lead_id' => $lead->id,
+                    'name' => $lead->name,
+                    'organization' => $lead->organization,
+                    'status' => $lead->status,
+                    'value' => round((float) $lead->value, 2),
+                    'next_follow_up_at' => $lead->next_follow_up_at,
+                    'assigned_to' => $lead->assignedTo?->name,
+                ])->values()->all(),
+                'top_deals' => $topDeals->map(fn (Deal $deal) => [
+                    'deal_id' => $deal->id,
+                    'title' => $deal->title,
+                    'value' => round((float) $deal->value, 2),
+                    'stage' => $deal->stage?->name,
+                    'close_date' => $this->formatDate($deal->close_date),
+                    'contact' => $deal->contact === null ? null : [
+                        'id' => $deal->contact->id,
+                        'name' => $deal->contact->full_name,
+                    ],
+                ])->values()->all(),
             ],
-            $summary,
-            [
-                'lead_funnel' => $this->crm->statusCounts($companyId),
-                'leads_by_source' => $this->crm->sourceCounts($companyId),
-                'pipeline_by_stage' => $this->crm->pipelineByStage($companyId),
-                'data' => [
-                    'follow_ups' => $followUps->map(fn (Lead $lead) => [
-                        'lead_id' => $lead->id,
-                        'name' => $lead->name,
-                        'organization' => $lead->organization,
-                        'status' => $lead->status,
-                        'value' => round((float) $lead->value, 2),
-                        'next_follow_up_at' => $lead->next_follow_up_at,
-                        'assigned_to' => $lead->assignedTo?->name,
-                    ])->values()->all(),
-                    'top_deals' => $topDeals->map(fn (Deal $deal) => [
-                        'deal_id' => $deal->id,
-                        'title' => $deal->title,
-                        'value' => round((float) $deal->value, 2),
-                        'stage' => $deal->stage?->name,
-                        'close_date' => $this->formatDate($deal->close_date),
-                        'contact' => $deal->contact === null ? null : [
-                            'id' => $deal->contact->id,
-                            'name' => $deal->contact->full_name,
-                        ],
-                    ])->values()->all(),
-                ],
-            ],
-        ));
+        ]);
     }
 
     /**
@@ -475,18 +471,14 @@ class DashboardController extends Controller
             ->limit($limit)
             ->get();
 
-        return response()->json(array_merge(
-            [
-                'company_id' => $companyId,
-                'limit' => $limit,
+        return response()->json([
+            'company_id' => $companyId,
+            'limit' => $limit,
+            'summary' => $summary,
+            'data' => [
+                'recent_projects' => ProjectResource::collection($recentProjects)->resolve(),
             ],
-            $summary,
-            [
-                'data' => [
-                    'recent_projects' => ProjectResource::collection($recentProjects)->resolve(),
-                ],
-            ],
-        ));
+        ]);
     }
 
     /**
